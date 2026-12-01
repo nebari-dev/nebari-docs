@@ -43,7 +43,7 @@ NKP is a stack of layers, each doing one job. Because the layers connect through
 <details>
 <summary>**What's in the foundational layer**</summary>
 
-- **cert-manager**: keeps secure connections working. Automatically requests, renews, and rotates HTTPS certificates for every domain in the cluster.
+- **cert-manager**: keeps secure connections working. Automatically requests, renews, and rotates HTTPS certificates for every domain and app in the cluster.
 - **Envoy Gateway**: handles traffic routing. Inspects incoming requests and forwards each one to the right service, with built-in rate limiting and authentication checks.
 - **Keycloak**: handles login. One sign-on covers every app on the platform (ArgoCD, Grafana, Software Packs), with support for multi-factor authentication and connection to an existing identity provider like Active Directory.
 - **OpenTelemetry Collector**: collects logs, metrics, and traces from every running pack so they can be forwarded to an observability backend.
