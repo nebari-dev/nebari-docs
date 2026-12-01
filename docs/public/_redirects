@@ -116,3 +116,7 @@
 # Nebari Classic moved from /classic/* to its own domain, keeping the rest of the path.
 /classic https://classic.nebari.dev/ 301
 /classic/* https://classic.nebari.dev/:splat 301
+
+# The nic install script, attached to every NIC release. 302 rather than 301 so
+# browsers and proxies don't cache the target and it can be repointed later.
+/install.sh https://github.com/nebari-dev/nebari-infrastructure-core/releases/latest/download/install.sh 302
