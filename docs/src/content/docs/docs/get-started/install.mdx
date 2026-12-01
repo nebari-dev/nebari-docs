@@ -15,7 +15,23 @@ Learn more about how different Nebari projects and components interact in [NKP a
 Each option below installs the latest release.
 
 <Tabs syncKey="nic-install">
-<TabItem label="pixi">
+<TabItem label="Install script (Linux/macOS)">
+
+To install the latest release, run:
+
+```sh
+curl -sfL https://raw.githubusercontent.com/nebari-dev/nebari-infrastructure-core/main/scripts/install.sh | sh
+```
+
+This installs `nic` to `/usr/local/bin`. To install somewhere else, set `INSTALL_DIR`:
+
+```sh
+export INSTALL_DIR="$HOME/.local/bin"
+curl -sfL https://raw.githubusercontent.com/nebari-dev/nebari-infrastructure-core/main/scripts/install.sh | sh
+```
+
+</TabItem>
+<TabItem label="pixi (any OS)">
 
 If you use [pixi](https://pixi.sh) on macOS, Linux, or Windows, run:
 
@@ -33,35 +49,11 @@ brew install nebari-dev/tap/nic
 ```
 
 </TabItem>
-<TabItem label="Manual download">
+<TabItem label="Manual download (Windows)">
 
-From the [latest NIC release](https://github.com/nebari-dev/nebari-infrastructure-core/releases/latest), download the archive for your platform.
+From the [latest NIC release](https://github.com/nebari-dev/nebari-infrastructure-core/releases/latest), download the Windows `.zip` archive.
 
-**Linux/MacOS:** extract the tarball, replacing the file name with the one you downloaded:
-
-```sh
-tar -xzf nebari-infrastructure-core_<version>_<os>_<arch>.tar.gz
-```
-
-Move it to an appropriate folder on PATH:
-
-```sh
-sudo mv nic /usr/local/bin/
-```
-
-Ensure this location is on your user PATH with `echo $PATH`.
-If not, you can add it to PATH with `export PATH=$PATH:/path/to/dir`.
-
-:::note[MacOS verification error]
-If you see a message `Apple could not verify "nic" is free of malware that may harm your Mac or compromise your privacy`, explicitly allow it:
-
-- Go to: Settings > Privacy & Security
-- Scroll down to the Security section, and find the `"nic" was blocked ...`
-- Click on the "Open Anyway" button
-
-:::
-
-**Windows:** extract the zip file, and add `nic.exe` to your PATH.
+Extract the zip file, and add `nic.exe` to your PATH.
 
 To add to PATH, search for "Edit environment variables for your account" on the system settings page.
 
