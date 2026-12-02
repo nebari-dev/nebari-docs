@@ -20,14 +20,20 @@ Each option below installs the latest release.
 On Linux or macOS, run:
 
 ```sh
-curl -sfL https://raw.githubusercontent.com/nebari-dev/nebari-infrastructure-core/main/scripts/install.sh | sh
+curl -sfL https://nebari.dev/install.sh | sh
 ```
 
 This installs `nic` to `/usr/local/bin`. To install somewhere else, set `INSTALL_DIR`:
 
 ```sh
 export INSTALL_DIR="$HOME/.local/bin"
-curl -sfL https://raw.githubusercontent.com/nebari-dev/nebari-infrastructure-core/main/scripts/install.sh | sh
+curl -sfL https://nebari.dev/install.sh | sh
+```
+
+To install a specific version instead of the latest, set `NIC_VERSION` to a tag from the [NIC releases page](https://github.com/nebari-dev/nebari-infrastructure-core/releases):
+
+```sh
+curl -sfL https://nebari.dev/install.sh | NIC_VERSION=<tag> sh
 ```
 
 </TabItem>
@@ -36,17 +42,19 @@ curl -sfL https://raw.githubusercontent.com/nebari-dev/nebari-infrastructure-cor
 If you use [pixi](https://pixi.sh) on macOS, Linux, or Windows, run:
 
 ```sh
-pixi global install -c https://prefix.dev/github-releases nebari-infrastructure-core
+pixi global install nebari-infrastructure-core
 ```
 
 </TabItem>
-<TabItem label="conda">
+<TabItem label="conda/mamba">
 
-If you use conda on macOS, Linux, or Windows, install NIC from [conda-forge](https://github.com/conda-forge/nebari-infrastructure-core-feedstock):
+If you use conda or mamba on macOS, Linux, or Windows, install NIC from [conda-forge](https://github.com/conda-forge/nebari-infrastructure-core-feedstock):
 
 ```sh
 conda install -c conda-forge nebari-infrastructure-core
 ```
+
+With mamba, replace `conda` with `mamba`.
 
 </TabItem>
 <TabItem label="Homebrew">
