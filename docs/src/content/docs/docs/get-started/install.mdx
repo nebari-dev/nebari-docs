@@ -15,9 +15,9 @@ Learn more about how different Nebari projects and components interact in [NKP a
 Each option below installs the latest release.
 
 <Tabs syncKey="nic-install">
-<TabItem label="Install script (Linux/macOS)">
+<TabItem label="Install script">
 
-To install the latest release, run:
+On Linux or macOS, run:
 
 ```sh
 curl -sfL https://raw.githubusercontent.com/nebari-dev/nebari-infrastructure-core/main/scripts/install.sh | sh
@@ -31,7 +31,7 @@ curl -sfL https://raw.githubusercontent.com/nebari-dev/nebari-infrastructure-cor
 ```
 
 </TabItem>
-<TabItem label="pixi (any OS)">
+<TabItem label="pixi">
 
 If you use [pixi](https://pixi.sh) on macOS, Linux, or Windows, run:
 
@@ -40,16 +40,25 @@ pixi global install -c https://prefix.dev/github-releases nebari-infrastructure-
 ```
 
 </TabItem>
-<TabItem label="Homebrew (macOS)">
+<TabItem label="conda">
 
-If you use [Homebrew](https://brew.sh), run:
+If you use conda on macOS, Linux, or Windows, install NIC from [conda-forge](https://github.com/conda-forge/nebari-infrastructure-core-feedstock):
+
+```sh
+conda install -c conda-forge nebari-infrastructure-core
+```
+
+</TabItem>
+<TabItem label="Homebrew">
+
+On macOS, if you use [Homebrew](https://brew.sh), run:
 
 ```sh
 brew install nebari-dev/tap/nic
 ```
 
 </TabItem>
-<TabItem label="Manual download (Windows)">
+<TabItem label="Windows">
 
 From the [latest NIC release](https://github.com/nebari-dev/nebari-infrastructure-core/releases/latest), download the Windows `.zip` archive.
 
