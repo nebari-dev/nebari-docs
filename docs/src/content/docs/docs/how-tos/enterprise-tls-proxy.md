@@ -113,10 +113,10 @@ Node-level trust installation is implemented for AWS. The Azure provider does no
 
 ### In-pod trust: trust-manager
 
-When `trust_bundle` is set, NIC deploys two foundational ArgoCD applications:
+NIC deploys two foundational ArgoCD applications on every cluster:
 
 - **`trust-manager`** (sync-wave 3) — the `trust-manager` chart from `https://charts.jetstack.io` (pinned to `v0.22.1`), installed into the `cert-manager` namespace. (trust-manager runs alongside cert-manager, which is already a foundational component.)
-- **`trust-bundle`** (sync-wave 4) — a trust-manager `Bundle` custom resource named **`nebari-trust-bundle`**. Its source is the org CA PEM (rendered inline into the manifest at GitOps-write time), and its target is a ConfigMap projected into **every namespace** (`namespaceSelector: {}`).
+- **`trust-bundle`** (sync-wave 4) — a trust-manager `Bundle` custom resource named **`nebari-trust-bundle`**. Its sources are the public root CAs and the cluster's own root CA. When `trust_bundle` is set, it also includes the org CA PEM, rendered inline into the manifest at GitOps-write time. Its target is a ConfigMap projected into **every namespace** (`namespaceSelector: {}`).
 
 The result is a ConfigMap available cluster-wide:
 
@@ -126,7 +126,7 @@ The result is a ConfigMap available cluster-wide:
 | Data key | `ca-certificates.crt` |
 | Namespaces | all (foundational and software-pack namespaces alike) |
 
-Applications consume this ConfigMap to trust the org CA. These manifests are only written to the GitOps repo when `trust_bundle` is configured; deployments without a bundle are byte-for-byte unchanged.
+Applications consume this ConfigMap to trust the org CA.
 
 ### Per-application trust
 
@@ -143,7 +143,7 @@ A few component-specific details worth knowing:
 
 - **ArgoCD trusts the CA at install time, not from trust-manager.** The repo-server is the component that _pulls the trust-manager chart through the proxy_ — so trust-manager's projected ConfigMap does not yet exist when the repo-server first needs the CA. NIC therefore creates a small install-time ConfigMap (`argocd-org-ca`) and mounts it directly. Only the repo-server is wired; the application-controller and API server do not make TLS-inspected egress calls. NIC deliberately leaves `argocd-tls-certs-cm` empty — entries there make Argo pass `--ca-file`, which _replaces_ the system trust pool instead of augmenting it and breaks cross-host redirects.
 - **Keycloak uses its native truststore, not `X509_CA_BUNDLE`.** That variable is a WildFly-image feature; the chart here ships Keycloak 26 on Quarkus, which ignores it. `KC_TRUSTSTORE_PATHS` points at the mounted bundle directory and feeds every outbound TLS call (IdP federation, token introspection).
-- **JupyterHub trust is opt-in per the data-science pack.** The singleuser wiring is gated by a Helm value (`custom.trust-bundle-enabled`, default `false`) and the ConfigMap mount is `optional: true`, so a spawn on a cluster without trust-manager degrades cleanly to just the system bundle. Once enabled, users can `pip install` from PyPI through the proxy **without** `--trusted-host`. The ConfigMap name and key are overridable (`custom.trust-bundle-configmap`, `custom.trust-bundle-key`) but default to the trust-manager convention.
+- **JupyterHub trust is opt-in per the data-science pack.** The singleuser wiring is gated by a Helm value (`custom.trust-bundle-enabled`, default `false`). Once enabled, users can `pip install` from PyPI through the proxy **without** `--trusted-host`. The ConfigMap name and key are overridable (`custom.trust-bundle-configmap`, `custom.trust-bundle-key`) but default to the trust-manager convention.
 - **Ray reads from a ConfigMap by name.** The Ray pack mounts whatever ConfigMap you name in `orgCABundle.configMapName` (default `org-ca-bundle`, key `ca.crt`). To consume the trust-manager-projected bundle directly, point it at `nebari-trust-bundle`. Note that the projected bundle's key is `ca-certificates.crt`, not `ca.crt`, so either supply your own ConfigMap with the `ca.crt` key or adjust accordingly.
 
 ## Operator setup (the machine running `nic`)
