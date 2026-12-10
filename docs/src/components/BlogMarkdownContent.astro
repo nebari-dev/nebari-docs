@@ -35,4 +35,12 @@ const isBlogPost = BLOG_POST.test(Astro.locals.starlightRoute.id);
   :global(.sl-markdown-content .sl-blog-pagination) {
     display: none;
   }
+
+  /* Blog posts have an "On this page" list but no left sidebar. Without a sidebar the list's
+     column shrinks below the width of its contents, which cuts off long headings. */
+  @media (min-width: 72rem) {
+    :global(html:not([data-has-sidebar])[data-has-toc] .right-sidebar-container) {
+      flex-shrink: 0;
+    }
+  }
 </style>

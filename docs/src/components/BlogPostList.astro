@@ -27,7 +27,7 @@ const tags = [...new Set(posts.flatMap((post) => post.tags.map((tag) => tag.labe
     }
   </div>
 
-  {posts.length > 0 ? <BlogCardGrid posts={posts} /> : <p class="nbr-blog-empty">No posts yet. Check back soon.</p>}
+  {posts.length > 0 ? <BlogCardGrid posts={posts} headingLevel={2} /> : <p class="nbr-blog-empty">No posts yet. Check back soon.</p>}
 </section>
 
 <script>

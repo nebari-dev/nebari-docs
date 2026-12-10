@@ -201,6 +201,8 @@ const mainStarlight = {
     Banner: './src/components/Banner.astro',
     // Adds the blog's authors, date and tags to blog posts. Other pages keep the theme's body.
     MarkdownContent: './src/components/BlogMarkdownContent.astro',
+    // Gives blog pages, which have no sidebar, the phone menu with the site links.
+    PageFrame: './src/components/BlogPageFrame.astro',
   },
   // Shows only the current section's sidebar (docs / community).
   routeMiddleware: './src/routeData.ts',

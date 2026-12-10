@@ -10,9 +10,12 @@ import { readingTimeMinutes } from '../reading-time';
 
 interface Props {
   posts: StarlightBlogData['posts'];
+  /** h2 when the grid sits under the page title, h3 under a section heading. */
+  headingLevel?: 2 | 3;
 }
 
-const { posts } = Astro.props;
+const { posts, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
 
 // starlight-blog's post data leaves out author pictures, so look them up by name.
 const pictures = new Map(Object.values(blogAuthors).map((author) => [author.name, author.picture]));
@@ -49,9 +52,9 @@ function tintFor(href: string) {
             )}
           </div>
           {tag && <p class="nbr-blog-tag">{tag.label}</p>}
-          <h3>
+          <Heading class="nbr-blog-title">
             <a href={post.href}>{post.title}</a>
-          </h3>
+          </Heading>
           {post.entry.data.excerpt && <p class="nbr-blog-excerpt">{post.entry.data.excerpt}</p>}
           <div class="nbr-blog-byline">
             <span class="nbr-blog-avatars" aria-hidden="true">
@@ -160,7 +163,7 @@ function tintFor(href: string) {
     color: var(--sl-color-text-accent);
   }
 
-  .nbr-blog-card h3 {
+  .nbr-blog-card :global(.nbr-blog-title) {
     margin-bottom: 0.5rem;
     font-size: var(--sl-text-xl);
     font-weight: 600;
@@ -168,20 +171,20 @@ function tintFor(href: string) {
     letter-spacing: -0.01em;
   }
 
-  .nbr-blog-card h3 a {
+  .nbr-blog-card :global(.nbr-blog-title) a {
     color: var(--nbr-foreground);
     text-decoration: none;
     transition: color 200ms var(--nbr-ease-standard);
   }
 
   /* Makes the whole card clickable through the title link. */
-  .nbr-blog-card h3 a::after {
+  .nbr-blog-card :global(.nbr-blog-title) a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
 
-  .nbr-blog-card:hover h3 a {
+  .nbr-blog-card:hover :global(.nbr-blog-title) a {
     color: var(--sl-color-text-accent);
   }
 
