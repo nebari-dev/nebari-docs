@@ -1,13 +1,19 @@
 ---
 /**
- * Replaces Starlight's page banner with a quiet, site-wide pointer to the Nebari Classic docs.
- * Only the www.nebari.dev build uses this override, so it appears on every page there.
+ * Replaces Starlight's page banner with a quiet pointer to the Nebari Classic docs.
+ * Only the www.nebari.dev build uses this override. It appears on every page there
+ * except the blog, which isn't documentation.
  */
+const isBlog = Astro.locals.starlightRoute.id.split('/')[0] === 'blog';
 ---
 
-<div class="classic-banner" data-pagefind-ignore>
-  Looking for Nebari Classic? Its docs have moved to <a href="https://classic.nebari.dev/welcome/">classic.nebari.dev</a>.
-</div>
+{
+  !isBlog && (
+    <div class="classic-banner" data-pagefind-ignore>
+      Looking for Nebari Classic? Its docs have moved to <a href="https://classic.nebari.dev/welcome/">classic.nebari.dev</a>.
+    </div>
+  )
+}
 
 <style>
   .classic-banner {

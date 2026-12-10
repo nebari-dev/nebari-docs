@@ -1,0 +1,47 @@
+---
+/**
+ * "Keep reading" cards under a blog post: up to three other posts, those sharing a tag
+ * with the current post first, then the newest. Renders nothing if there are no others.
+ */
+import BlogCardGrid from './BlogCardGrid.astro';
+
+const MAX_POSTS = 3;
+
+const { id } = Astro.locals.starlightRoute;
+const { posts } = Astro.locals.starlightBlog;
+
+const current = posts.find((post) => post.entry.id === id);
+const currentTags = new Set(current?.tags.map((tag) => tag.label));
+const sharesTag = (post: (typeof posts)[number]) => post.tags.some((tag) => currentTags.has(tag.label));
+
+// `posts` is already newest first, and the sort is stable, so each group stays newest first.
+const related = posts
+  .filter((post) => post !== current)
+  .sort((a, b) => Number(sharesTag(b)) - Number(sharesTag(a)))
+  .slice(0, MAX_POSTS);
+---
+
+{
+  related.length > 0 && (
+    <section class="nbr-blog-related" aria-labelledby="keep-reading">
+      <h2 id="keep-reading">Keep reading</h2>
+      <BlogCardGrid posts={related} />
+    </section>
+  )
+}
+
+<style>
+  .nbr-blog-related {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--nbr-border);
+  }
+
+  .nbr-blog-related h2 {
+    margin-bottom: 1.5rem;
+    font-size: var(--sl-text-h3);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--nbr-foreground);
+  }
+</style>
