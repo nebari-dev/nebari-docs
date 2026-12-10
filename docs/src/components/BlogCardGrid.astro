@@ -6,6 +6,7 @@
 import { Image } from 'astro:assets';
 import type { StarlightBlogData } from 'starlight-blog/data';
 import { blogAuthors } from '../blog-authors.mjs';
+import { readingTimeMinutes } from '../reading-time';
 
 interface Props {
   posts: StarlightBlogData['posts'];
@@ -64,7 +65,7 @@ function tintFor(href: string) {
               <span class="nbr-blog-meta">
                 <time datetime={post.createdAt.toISOString()}>{dateFormat.format(post.createdAt)}</time>
                 {' · '}
-                {post.metrics.readingTime.minutes} min read
+                {readingTimeMinutes(post.entry.body ?? '')} min read
                 {post.draft && <span class="nbr-blog-draft">Draft</span>}
               </span>
             </span>
