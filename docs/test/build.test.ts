@@ -140,8 +140,16 @@ test('the main site no longer includes Nebari Classic', () => {
 
 test('main site pages point to the Classic docs', () => {
   for (const page of MAIN.pages) {
-    if (page.slug === '404') continue;
+    // Blog pages leave out the Classic banner on purpose. The next test covers them.
+    if (page.slug === '404' || page.slug.startsWith('blog/')) continue;
     expect(html(MAIN, page.slug)).toContain('href="https://classic.nebari.dev/welcome/"');
+  }
+});
+
+test('blog pages do not show the Classic banner', () => {
+  const posts = MAIN.pages.filter((page) => page.slug.startsWith('blog/')).map((page) => page.slug);
+  for (const slug of ['blog', ...posts]) {
+    expect(html(MAIN, slug)).not.toContain('href="https://classic.nebari.dev/welcome/"');
   }
 });
 
