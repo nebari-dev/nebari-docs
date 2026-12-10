@@ -183,9 +183,10 @@ function redirectRules(file: string): string[][] {
     .map((line) => line.trim().split(/\s+/));
 }
 
-/** The site and URL path a redirect target points at. */
-function target(to: string): [Site, string] {
+/** The site and URL path a redirect target points at, or undefined when it is off both sites. */
+function target(to: string): [Site, string] | undefined {
   const url = new URL(to, 'https://www.nebari.dev');
+  if (!['www.nebari.dev', 'nebari.dev', 'classic.nebari.dev'].includes(url.hostname)) return undefined;
   const s = url.hostname === 'classic.nebari.dev' ? CLASSIC : MAIN;
   return [s, url.pathname.replace(/^\/|\/$/g, '')];
 }
@@ -196,7 +197,10 @@ test('main-site redirects point at built pages and never shadow one', () => {
   for (const [from, to] of rules) {
     expect(existsSync(MAIN.page(from.replace(/^\/|\/$/g, '').replace(/\/\*$/, '')))).toBe(false);
     if (to.includes(':splat')) continue;
-    const [s, path] = target(to);
+    const t = target(to);
+    // Off-site targets (the nic installer on GitHub releases) aren't pages we build.
+    if (!t) continue;
+    const [s, path] = t;
     // The classic.nebari.dev root redirects on to /welcome/.
     expect(existsSync(s === CLASSIC && path === '' ? CLASSIC.page('welcome') : s.page(path))).toBe(true);
   }
