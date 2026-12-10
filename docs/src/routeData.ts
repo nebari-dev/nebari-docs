@@ -26,11 +26,24 @@ function links(entries: Sidebar): Link[] {
  * site (classic.nebari.dev) with its own sidebar, so it doesn't use this.
  * Prev/next pagination is recomputed so it never crosses a section boundary.
  */
-export const onRequest = defineRouteMiddleware((context) => {
+export const onRequest = defineRouteMiddleware(async (context, next) => {
   const route = context.locals.starlightRoute;
   const image = route.entry.data.hero?.image;
   if (image && 'html' in image && image.html.trim() === HERO_MARKER) image.html = howNebariWorks;
   const section = route.id.split('/')[0];
+  // Blog pages use the full width, with no sidebar, like most blogs. The theme builds the
+  // breadcrumb from the sidebar, so swap starlight-blog's sidebar for "Blog > current page".
+  // starlight-blog's middleware sets its sidebar after this one runs, so wait for it first.
+  if (section === 'blog') {
+    await next();
+    route.hasSidebar = false;
+    // The /blog/ index is its own breadcrumb root, so it gets none.
+    const current = links(route.sidebar).find((link) => link.isCurrent && link.href !== '/blog/');
+    const blogLink: Link = { type: 'link', label: 'Blog', href: '/blog/', isCurrent: false, badge: undefined, attrs: {} };
+    route.sidebar = current ? [{ type: 'group', label: 'Blog', entries: [blogLink, current], collapsed: false, badge: undefined }] : [];
+    route.pagination = { prev: undefined, next: undefined };
+    return;
+  }
   const label = SECTIONS[section];
   if (!label) return;
   const group = route.sidebar.find((entry) => entry.type === 'group' && entry.label === label);

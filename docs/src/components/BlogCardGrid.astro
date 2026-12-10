@@ -1,0 +1,238 @@
+---
+/**
+ * A grid of blog post cards: cover, first tag, title, excerpt, authors, date and reading
+ * time. Used by the /blog/ index and the "Keep reading" section under each post.
+ */
+import { Image } from 'astro:assets';
+import type { StarlightBlogData } from 'starlight-blog/data';
+import { blogAuthors } from '../blog-authors.mjs';
+
+interface Props {
+  posts: StarlightBlogData['posts'];
+}
+
+const { posts } = Astro.props;
+
+// starlight-blog's post data leaves out author pictures, so look them up by name.
+const pictures = new Map(Object.values(blogAuthors).map((author) => [author.name, author.picture]));
+
+// Frontmatter dates are midnight UTC. Formatting in UTC keeps them from showing a day early.
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+
+// Posts without a cover get a tinted panel with the Nebari mark. The tint comes from the
+// post's URL, so a post keeps the same color wherever its card appears.
+const tints = ['magenta', 'teal', 'yellow', 'blue'];
+function tintFor(href: string) {
+  let hash = 0;
+  for (const char of href) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return tints[hash % tints.length];
+}
+---
+
+<ul class="nbr-blog-grid not-content" role="list">
+  {
+    posts.map((post) => {
+      const cover = post.cover && 'image' in post.cover ? post.cover : undefined;
+      const [tag] = post.tags;
+      return (
+        <li class="nbr-blog-card" data-tags={JSON.stringify(post.tags.map((t) => t.label))}>
+          <div class="nbr-blog-cover" data-tint={cover ? undefined : tintFor(post.href)}>
+            {cover ? (
+              typeof cover.image === 'string' ? (
+                <img src={cover.image} alt={cover.alt} loading="lazy" />
+              ) : (
+                <Image src={cover.image} alt={cover.alt} width={720} />
+              )
+            ) : (
+              <img class="nbr-blog-mark" src="/logo/Nebari-logo-square.svg" alt="" />
+            )}
+          </div>
+          {tag && <p class="nbr-blog-tag">{tag.label}</p>}
+          <h3>
+            <a href={post.href}>{post.title}</a>
+          </h3>
+          {post.entry.data.excerpt && <p class="nbr-blog-excerpt">{post.entry.data.excerpt}</p>}
+          <div class="nbr-blog-byline">
+            <span class="nbr-blog-avatars" aria-hidden="true">
+              {post.authors.map((author) => {
+                const picture = pictures.get(author.name);
+                return picture && <img src={picture} alt="" width="36" height="36" loading="lazy" />;
+              })}
+            </span>
+            <span>
+              <span class="nbr-blog-names">{post.authors.map((author) => author.name).join(' & ')}</span>
+              <span class="nbr-blog-meta">
+                <time datetime={post.createdAt.toISOString()}>{dateFormat.format(post.createdAt)}</time>
+                {' · '}
+                {post.metrics.readingTime.minutes} min read
+                {post.draft && <span class="nbr-blog-draft">Draft</span>}
+              </span>
+            </span>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .nbr-blog-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 2.5rem 2rem;
+  }
+
+  /* On hover the card lifts, its cover casts a shadow, and the title takes the accent color. */
+  .nbr-blog-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: transform 200ms var(--nbr-ease-standard);
+  }
+
+  .nbr-blog-card:hover {
+    transform: translateY(-0.25rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nbr-blog-card,
+    .nbr-blog-card:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  .nbr-blog-card[hidden] {
+    display: none;
+  }
+
+  .nbr-blog-cover {
+    aspect-ratio: 16 / 9;
+    margin-bottom: 1rem;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    transition: box-shadow 200ms var(--nbr-ease-standard);
+  }
+
+  .nbr-blog-card:hover .nbr-blog-cover {
+    box-shadow:
+      0 20px 25px -5px rgb(0 0 0 / 0.12),
+      0 8px 10px -6px rgb(0 0 0 / 0.12);
+  }
+
+  .nbr-blog-cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .nbr-blog-cover > .nbr-blog-mark {
+    width: 28%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .nbr-blog-cover[data-tint='magenta'] {
+    background: var(--nbr-primary-magenta-100);
+  }
+  .nbr-blog-cover[data-tint='teal'] {
+    background: var(--nbr-accent-teal-100);
+  }
+  .nbr-blog-cover[data-tint='yellow'] {
+    background: var(--nbr-highlight-yellow-100);
+  }
+  .nbr-blog-cover[data-tint='blue'] {
+    background: var(--nbr-blue-100);
+  }
+
+  .nbr-blog-tag {
+    margin-bottom: 0.4rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sl-color-text-accent);
+  }
+
+  .nbr-blog-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: var(--sl-text-xl);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .nbr-blog-card h3 a {
+    color: var(--nbr-foreground);
+    text-decoration: none;
+    transition: color 200ms var(--nbr-ease-standard);
+  }
+
+  /* Makes the whole card clickable through the title link. */
+  .nbr-blog-card h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .nbr-blog-card:hover h3 a {
+    color: var(--sl-color-text-accent);
+  }
+
+  .nbr-blog-excerpt {
+    margin-bottom: 1rem;
+    color: var(--nbr-muted-foreground);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .nbr-blog-byline {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--sl-text-sm);
+  }
+
+  .nbr-blog-avatars {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .nbr-blog-avatars img {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 2px solid var(--sl-color-bg);
+  }
+
+  .nbr-blog-avatars img + img {
+    margin-left: -0.6rem;
+  }
+
+  .nbr-blog-names {
+    display: block;
+    font-weight: 500;
+    color: var(--nbr-foreground);
+  }
+
+  .nbr-blog-meta {
+    display: block;
+    color: var(--nbr-muted-foreground);
+  }
+
+  .nbr-blog-draft {
+    margin-left: 0.5rem;
+    padding: 0 0.4rem;
+    border-radius: 0.25rem;
+    background: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+  }
+</style>

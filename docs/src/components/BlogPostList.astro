@@ -1,0 +1,100 @@
+---
+/**
+ * The blog index: a heading with tag filters, then a card for every post. Reads the post
+ * data starlight-blog adds to `Astro.locals`, so it must be rendered inside a Starlight page.
+ */
+import BlogCardGrid from './BlogCardGrid.astro';
+
+const { posts } = Astro.locals.starlightBlog;
+
+const tags = [...new Set(posts.flatMap((post) => post.tags.map((tag) => tag.label)))].sort();
+---
+
+<section class="nbr-blog not-content">
+  <div class="nbr-blog-head">
+    <h1>Blog</h1>
+    {
+      tags.length > 1 && (
+        <div class="nbr-blog-filters" role="group" aria-label="Filter posts by tag">
+          <button type="button" data-filter="" aria-pressed="true">All</button>
+          {tags.map((tag) => (
+            <button type="button" data-filter={tag} aria-pressed="false">
+              {tag}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <BlogCardGrid posts={posts} />
+</section>
+
+<script>
+  // Shows only the cards that have the chosen tag.
+  function setUpFilters() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.nbr-blog-filters button');
+    const cards = document.querySelectorAll<HTMLElement>('.nbr-blog-card');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const tag = button.dataset.filter;
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+        for (const card of cards) {
+          const cardTags: string[] = JSON.parse(card.dataset.tags ?? '[]');
+          card.hidden = Boolean(tag) && !cardTags.includes(tag!);
+        }
+      });
+    }
+  }
+  setUpFilters();
+</script>
+
+<style>
+  .nbr-blog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .nbr-blog-head h1 {
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--nbr-foreground);
+  }
+
+  .nbr-blog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .nbr-blog-filters button {
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--nbr-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--nbr-muted-foreground);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color 150ms var(--nbr-ease-standard),
+      border-color 150ms var(--nbr-ease-standard);
+  }
+
+  .nbr-blog-filters button:hover {
+    color: var(--sl-color-text-accent);
+    border-color: var(--sl-color-text-accent);
+  }
+
+  .nbr-blog-filters button[aria-pressed='true'] {
+    border-color: var(--nbr-foreground);
+    background: var(--nbr-foreground);
+    color: var(--nbr-background);
+  }
+</style>

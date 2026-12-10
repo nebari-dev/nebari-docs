@@ -1,0 +1,38 @@
+---
+// The Nebari theme and starlight-blog both override MarkdownContent, and
+// Starlight keeps only one override. Blog posts get the blog's version, which
+// adds the authors, date and tags, plus "Keep reading" cards. Every other page keeps
+// the theme's version.
+import NebariMarkdownContent from '@nebari/starlight/components/MarkdownContent.astro';
+import BlogMarkdownContent from 'starlight-blog/components/MarkdownContent.astro';
+import BlogRelatedPosts from './BlogRelatedPosts.astro';
+
+// Matches posts under /blog/, but not the paginated lists, tag pages or author pages.
+// Mirrors starlight-blog's own check, which it doesn't export.
+const BLOG_POST = /^blog\/(?!(\d+\/?|tags\/.+|authors\/.+)$).+$/;
+
+const isBlogPost = BLOG_POST.test(Astro.locals.starlightRoute.id);
+---
+
+{
+  isBlogPost ? (
+    <>
+      <BlogMarkdownContent><slot /></BlogMarkdownContent>
+      <BlogRelatedPosts />
+    </>
+  ) : (
+    <NebariMarkdownContent><slot /></NebariMarkdownContent>
+  )
+}
+
+<style>
+  /* Covers appear on the /blog/ cards only. On the post itself they push the content down. */
+  :global(.sl-markdown-content .sl-blog-cover) {
+    display: none;
+  }
+
+  /* The "Keep reading" cards replace starlight-blog's single next/previous post link. */
+  :global(.sl-markdown-content .sl-blog-pagination) {
+    display: none;
+  }
+</style>
