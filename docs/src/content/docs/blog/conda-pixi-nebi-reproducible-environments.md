@@ -37,7 +37,7 @@ This becomes a problem with packages like GDAL. `uv add gdal` only downloads Pyt
 uv add gdal
 ```
 
-```
+```text
 × Failed to build `gdal==3.12.2`
 ├─▶ The build backend returned an error
 ╰─▶ Call to `setuptools.build_meta.build_wheel` failed (exit status: 1)
@@ -69,7 +69,7 @@ conda launched in 2012 to solve exactly this problem. It ships pre-compiled bina
 conda install -c conda-forge gdal
 ```
 
-```
+```text
 Solving environment: done
 
 The following NEW packages will be INSTALLED:
@@ -537,7 +537,7 @@ curl -fsSL https://pixi.sh/install.sh | sh
 pixi global install nebi
 ```
 
-See the [installation guide](https://nebi.nebari.dev/docs/installation) for other installation options, including the install script, conda, and source builds.
+See the [installation guide](https://nebi.nebari.dev/installation/) for other installation options, including the install script, conda, and source builds.
 
 Then initialize nebi inside an existing pixi project:
 
@@ -557,9 +557,9 @@ nebi workspace list
 ```
 
 ```text
-NAME           PATH
-geo-ml         /home/alice/projects/geo-ml
-data-science   /home/alice/projects/data-science
+NAME          ORIGIN  ORIGIN_ID  ID                                    PATH
+geo-ml        -       -          0d8f8176-6c06-4f74-beec-78b772625874  /home/alice/projects/geo-ml
+data-science  -       -          4c11b999-b0a4-4385-beca-88712bb735ca  /home/alice/projects/data-science
 ```
 
 With this setup, you can activate the same environment from any directory:
@@ -619,7 +619,7 @@ nebi login http://localhost:8460
 nebi pull geo-ml:v1.0
 ```
 
-This pulls the latest `pixi.toml` and `pixi.lock` into the current directory. Running `pixi install` then recreates the exact same environment.
+This pulls the `pixi.toml` and `pixi.lock` saved as `v1.0` into the current directory. Running `pixi install` then recreates the exact same environment.
 
 **Diff environments:** Lockfiles contain hundreds of pinned packages. Manually diffing them is tedious. To see a diff in action, add a package and push a new version:
 
@@ -719,7 +719,7 @@ In contrast, pixi and nebi give you reproducibility through lockfiles and sharin
 
 ## Summary
 
-Here's how the three tools compare:
+Here's how the three tools compare with uv:
 
 | Feature                     | uv  | conda   | pixi | nebi |
 | --------------------------- | --- | ------- | ---- | ---- |

@@ -1,8 +1,8 @@
 ---
 // The Nebari theme and starlight-blog both override MarkdownContent, and
-// Starlight keeps only one override. Blog posts get the blog's version, which
-// adds the authors, date and tags, plus "Keep reading" cards. Every other page keeps
-// the theme's version.
+// Starlight keeps only one override. Blog posts get both: the blog's version, which
+// adds the authors, date and tags, inside the theme's version, plus "Keep reading" cards.
+// Every other page keeps the theme's version only.
 import NebariMarkdownContent from '@nebari/starlight/components/MarkdownContent.astro';
 import BlogMarkdownContent from 'starlight-blog/components/MarkdownContent.astro';
 import BlogRelatedPosts from './BlogRelatedPosts.astro';
@@ -17,7 +17,11 @@ const isBlogPost = BLOG_POST.test(Astro.locals.starlightRoute.id);
 {
   isBlogPost ? (
     <>
-      <BlogMarkdownContent><slot /></BlogMarkdownContent>
+      {/* The theme's version adds diagram styling, scrollable tables and the "On this page"
+          highlight, so it wraps the blog's version instead of being replaced by it. */}
+      <NebariMarkdownContent>
+        <BlogMarkdownContent><slot /></BlogMarkdownContent>
+      </NebariMarkdownContent>
       <BlogRelatedPosts />
     </>
   ) : (
