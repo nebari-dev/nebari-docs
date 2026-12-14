@@ -20,20 +20,20 @@ Each option below installs the latest release.
 On Linux or macOS, run:
 
 ```sh
-curl -sfL https://nebari.dev/install.sh | sh
+curl -fsSL https://nebari.dev/install.sh | sh
 ```
 
-This installs `nic` to `/usr/local/bin`. To install somewhere else, set `INSTALL_DIR`:
+This installs `nic` to `/usr/local/bin` (you may be prompted for your sudo password). To install somewhere else, set `INSTALL_DIR`:
 
 ```sh
 export INSTALL_DIR="$HOME/.local/bin"
-curl -sfL https://nebari.dev/install.sh | sh
+curl -fsSL https://nebari.dev/install.sh | sh
 ```
 
 To install a specific version instead of the latest, set `NIC_VERSION` to a tag from the [NIC releases page](https://github.com/nebari-dev/nebari-infrastructure-core/releases):
 
 ```sh
-curl -sfL https://nebari.dev/install.sh | NIC_VERSION=<tag> sh
+curl -fsSL https://nebari.dev/install.sh | NIC_VERSION=<tag> sh
 ```
 
 </TabItem>
@@ -68,7 +68,7 @@ brew install nebari-dev/tap/nic
 </TabItem>
 <TabItem label="Windows">
 
-From the [latest NIC release](https://github.com/nebari-dev/nebari-infrastructure-core/releases/latest), download the Windows `.zip` archive.
+From the [latest NIC release](https://github.com/nebari-dev/nebari-infrastructure-core/releases/latest), download the Windows `.zip` for your architecture (`x86_64` or `arm64`).
 
 Extract the zip file, and add `nic.exe` to your PATH.
 

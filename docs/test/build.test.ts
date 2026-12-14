@@ -194,6 +194,7 @@ function target(to: string): [Site, string] | undefined {
 test('main-site redirects point at built pages and never shadow one', () => {
   const rules = redirectRules(MAIN.redirects);
   expect(rules.length).toBeGreaterThan(0);
+  expect(rules).toContainEqual(['/install.sh', 'https://github.com/nebari-dev/nebari-infrastructure-core/releases/latest/download/install.sh', '302']);
   for (const [from, to] of rules) {
     expect(existsSync(MAIN.page(from.replace(/^\/|\/$/g, '').replace(/\/\*$/, '')))).toBe(false);
     if (to.includes(':splat')) continue;
