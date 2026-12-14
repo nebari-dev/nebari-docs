@@ -19,7 +19,7 @@ Configure `trust_bundle` if any of the following is true for your environment:
 - **No internet gateway / private-only egress.** Nodes reach the internet (ECR, registries, PyPI) only through a forward proxy that does TLS inspection.
 - **Private container registries** fronted by a TLS-inspecting appliance.
 
-If your network does _not_ re-sign TLS — egress is open, or the proxy is a plain forward proxy that does not touch certificates — you do **not** need this. Leave `trust_bundle` unset and the deployment behaves exactly as before.
+If your network does _not_ re-sign TLS — egress is open, or the proxy is a plain forward proxy that does not touch certificates — you do **not** need this. Leave `trust_bundle` unset and NIC adds nothing for an org CA.
 
 ## How the CA bundle reaches every layer
 
@@ -126,7 +126,7 @@ The result is a ConfigMap available cluster-wide:
 | Data key | `ca-certificates.crt` |
 | Namespaces | all (foundational and software-pack namespaces alike) |
 
-Applications consume this ConfigMap to trust the org CA.
+Applications consume this ConfigMap to trust the cluster's root CA and, when `trust_bundle` is set, the org CA.
 
 ### Per-application trust
 
