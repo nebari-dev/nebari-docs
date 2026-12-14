@@ -1,0 +1,32 @@
+---
+// Replaces starlight-blog's own /blog/ list with a grid of post cards.
+// Post, tag and author pages still come from the plugin.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import BlogPostList from '../../components/BlogPostList.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Blog',
+    description: 'News, releases and stories from the Nebari community.',
+    tableOfContents: false,
+    editUrl: false,
+    lastUpdated: false,
+  }}
+  hasSidebar={false}
+>
+  <BlogPostList />
+</StarlightPage>
+
+<style>
+  /* BlogPostList renders its own heading next to the tag filters, so hide the theme's. */
+  :global(main:has(.nbr-blog) .nbr-page-header) {
+    display: none;
+  }
+
+  /* The theme's full-bleed footer is 100vw wide, which counts the scrollbar. The theme
+     clips this on the homepage. Do the same here, the only page with no sidebar or TOC. */
+  :global(main:has(.nbr-blog)) {
+    overflow-x: clip;
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+// The Nebari theme and starlight-blog both override MarkdownContent, and
+// Starlight keeps only one override. Blog posts get both: the blog's version, which
+// adds the authors, date and tags, inside the theme's version, plus "Keep reading" cards.
+// Every other page keeps the theme's version only.
+import NebariMarkdownContent from '@nebari/starlight/components/MarkdownContent.astro';
+import BlogMarkdownContent from 'starlight-blog/components/MarkdownContent.astro';
+import BlogRelatedPosts from './BlogRelatedPosts.astro';
+
+// Matches posts under /blog/, but not the paginated lists, tag pages or author pages.
+// Mirrors starlight-blog's own check, which it doesn't export.
+const BLOG_POST = /^blog\/(?!(\d+\/?|tags\/.+|authors\/.+)$).+$/;
+
+const isBlogPost = BLOG_POST.test(Astro.locals.starlightRoute.id);
+---
+
+{
+  isBlogPost ? (
+    <>
+      {/* The theme's version adds diagram styling, scrollable tables and the "On this page"
+          highlight, so it wraps the blog's version instead of being replaced by it. */}
+      <NebariMarkdownContent>
+        <BlogMarkdownContent><slot /></BlogMarkdownContent>
+      </NebariMarkdownContent>
+      <BlogRelatedPosts />
+    </>
+  ) : (
+    <NebariMarkdownContent><slot /></NebariMarkdownContent>
+  )
+}
+
+<style>
+  /* Covers appear on the /blog/ cards only. On the post itself they push the content down. */
+  :global(.sl-markdown-content .sl-blog-cover) {
+    display: none;
+  }
+
+  /* The "Keep reading" cards replace starlight-blog's single next/previous post link. */
+  :global(.sl-markdown-content .sl-blog-pagination) {
+    display: none;
+  }
+
+  /* Blog posts have an "On this page" list but no left sidebar. Without a sidebar the list's
+     column shrinks below the width of its contents, which cuts off long headings. */
+  @media (min-width: 72rem) {
+    :global(html:not([data-has-sidebar])[data-has-toc] .right-sidebar-container) {
+      flex-shrink: 0;
+    }
+  }
+</style>

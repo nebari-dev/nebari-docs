@@ -3,7 +3,9 @@ import starlight from '@astrojs/starlight';
 import { nebari } from '@nebari/starlight';
 import mermaid from 'astro-mermaid';
 import { defineConfig } from 'astro/config';
+import starlightBlog from 'starlight-blog';
 import starlightLinksValidator from 'starlight-links-validator';
+import { blogAuthors } from './src/blog-authors.mjs';
 
 // `DOCS_SITE=classic` builds the Nebari Classic docs in `classic/` as a separate
 // site for classic.nebari.dev; otherwise this builds www.nebari.dev from `src/`.
@@ -197,17 +199,32 @@ const mainStarlight = {
   components: {
     // Adds a small pointer to the Nebari Classic docs above every page.
     Banner: './src/components/Banner.astro',
+    // Adds the blog's authors, date and tags to blog posts. Other pages keep the theme's body.
+    MarkdownContent: './src/components/BlogMarkdownContent.astro',
+    // Gives blog pages, which have no sidebar, the phone menu with the site links.
+    PageFrame: './src/components/BlogPageFrame.astro',
   },
   // Shows only the current section's sidebar (docs / community).
   routeMiddleware: './src/routeData.ts',
   nav: [
     { label: 'Docs', href: '/docs/introduction/' },
     { label: 'Community', href: '/community/introduction/' },
+    { label: 'Blog', href: '/blog/' },
     { label: 'Software Packs', href: 'https://packs.nebari.dev' },
   ],
   sidebar: [
     { label: 'Nebari', items: docsSidebar },
     { label: 'Community', items: communitySidebar },
+  ],
+  plugins: [
+    starlightBlog({
+      prefix: 'blog',
+      // The Nebari theme owns the header, so the blog link lives in `nav` instead.
+      navigation: 'none',
+      authors: blogAuthors,
+      // List every post on /blog/ (src/pages/blog/index.astro) instead of paginating.
+      postCount: Infinity,
+    }),
   ],
 };
 
@@ -225,9 +242,10 @@ const classicStarlight = {
     { label: 'Software Packs', href: 'https://packs.nebari.dev' },
   ],
   sidebar: classicSidebar,
+  plugins: [],
 };
 
-const { title, logoHref, components, routeMiddleware, nav, sidebar } = classic ? classicStarlight : mainStarlight;
+const { title, logoHref, components, routeMiddleware, nav, sidebar, plugins } = classic ? classicStarlight : mainStarlight;
 
 export default defineConfig({
   site,
@@ -282,6 +300,7 @@ export default defineConfig({
           // Content legitimately mentions http://localhost URLs in setup instructions.
           errorOnLocalLinks: false,
         }),
+        ...plugins,
       ],
       sidebar,
     }),
